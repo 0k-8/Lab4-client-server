@@ -1,0 +1,21 @@
+@base = http://localhost:8080
+
+### Create a device (201)
+POST {{base}}/api/v1/devices
+Content-Type: application/json
+
+{
+  "name": "Main Thermal Sensor",
+  "ip_address": "192.168.1.50",
+  "type": "sensor",
+  "status": "online"
+}
+
+### List all devices (200)
+GET {{base}}/api/v1/devices
+
+### Get device by ID (200)
+GET {{base}}/api/v1/devices/dev-001
+
+### Unknown device (404)
+GET {{base}}/api/v1/devices/does-not-exist

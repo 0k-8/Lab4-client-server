@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Lab 4 - Device Registry test page</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; }
+    button { margin: 0.25rem 0.25rem 1rem 0; padding: 0.5rem 0.75rem; }
+    pre { background: #f4f4f4; padding: 1rem; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <h1>Device Registry API test page</h1>
+  <p>Start the server on port 8080, then use the buttons below.</p>
+  <button id="create">POST /devices</button>
+  <button id="list">GET /devices</button>
+  <button id="get">GET /devices/dev-001</button>
+  <button id="missing">GET /devices/does-not-exist</button>
+  <pre id="output">Response will appear here.</pre>
+
+  <script>
+    const output = document.getElementById('output');
+    async function call(label, url, options) {
+      try {
+        const res = await fetch(url, options);
+        const body = await res.text();
+        output.textContent = `${label}\nHTTP ${res.status} ${res.statusText}\n\n${body}`;
+      } catch (err) {
+        output.textContent = `${label}\nRequest failed: ${err}`;
+      }
+    }
+
+    // Same-origin: this page is served by the Go server at /web/.
+    const base = '/api/v1/devices';
+    const jsonHeaders = { 'Content-Type': 'application/json' };
+    const payload = JSON.stringify({
+      name: 'Web Dashboard Sensor',
+      ip_address: '192.168.1.77',
+      type: 'sensor',
+      status: 'online'
+    });
+
+    document.getElementById('create').onclick = () =>
+      call('POST /api/v1/devices', base, { method: 'POST', headers: jsonHeaders, body: payload });
+    document.getElementById('list').onclick = () => call('GET /api/v1/devices', base);
+    document.getElementById('get').onclick = () => call('GET /api/v1/devices/dev-001', base + '/dev-001');
+    document.getElementById('missing').onclick = () =>
+      call('GET /api/v1/devices/does-not-exist', base + '/does-not-exist');
+  </script>
+</body>
+</html>
